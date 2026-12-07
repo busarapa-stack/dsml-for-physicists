@@ -42,8 +42,10 @@ rng = np.random.default_rng(seed=2026)
 n_bootstrap = 200
 ev_boot = []
 for _ in range(n_bootstrap):
-    idx = rng.integers(0, len(X_scaled), size=len(X_scaled))   # resample rows
-    ev_boot.append(PCA(n_components=5).fit(X_scaled[idx]).explained_variance_)
+    # resample rows
+    idx = rng.integers(0, len(X_scaled), size=len(X_scaled))
+    pca_b = PCA(n_components=5).fit(X_scaled[idx])
+    ev_boot.append(pca_b.explained_variance_)
 ev_boot = np.array(ev_boot)
 ci_low, ci_high = np.percentile(ev_boot, [2.5, 97.5], axis=0)
 # --- end of listings ---------------------------------------------------------

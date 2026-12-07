@@ -23,6 +23,7 @@ import h5py
 import torch.nn.functional as F
 
 # 1,000 images at a time: all 17,736 as float32 at once would need about 14 GB
+# to avoid duplicate images, use Galaxy10_DECals_NoDuplicated.h5 instead
 with h5py.File('Galaxy10_DECals.h5', 'r') as f:   # about 2.7 GB, from Zenodo
     labels = f['ans'][:].astype(np.int64)          # (17736,) classes 0-9
     x = torch.empty(len(labels), 3, 64, 64)
