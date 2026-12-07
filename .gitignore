@@ -27,3 +27,6 @@ Thumbs.db
 # กันกุญแจและรหัสผ่านหลุดขึ้นไป
 .env
 *.key
+
+# local backup files
+*.bak*
