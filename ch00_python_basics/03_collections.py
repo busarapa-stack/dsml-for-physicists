@@ -18,7 +18,7 @@ position_m = (0.0, 1.5, -0.3)   # tuple: a point (x, y, z) that should not chang
 # --- code:particles-dict -----------------------------------------------------
 particles = {
     "electron": {"mass_kg": 9.1093837e-31, "charge_C": -1.602176634e-19},
-    "proton":   {"mass_kg": 1.67262192e-27, "charge_C": +1.602176634e-19},
+    "proton":   {"mass_kg": 1.67262193e-27, "charge_C": +1.602176634e-19},
     "muon":     {"mass_kg": 1.883531627e-28, "charge_C": -1.602176634e-19},
 }
 print(particles["muon"]["mass_kg"])

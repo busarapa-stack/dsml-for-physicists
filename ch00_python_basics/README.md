@@ -11,7 +11,7 @@
 | สคริปต์ | ตัวอย่างโค้ดในตำรา | สิ่งที่ตรวจ |
 |---|---|---|
 | `01_make_pendulum_data.py` | ไฟล์ข้อมูลที่โค้ดที่ 0.12 (`code:loadtxt`) อ่าน, แบบฝึกหัด E0.7 | สร้าง `data/pendulum.csv` 50 แถว ต้องรันก่อน `06_numpy_matplotlib.py` |
-| `02_variables_units.py` | โค้ดที่ 0.1 (`code:gravity-moon`), 0.2 (`code:float-precision`), 0.3 (`code:ev-joule`), E0.1 | F = 1.980e+20 N, `0.1 + 0.2 == 0.3` เป็น False, 13.6 eV = 2.1790e-18 J |
+| `02_variables_units.py` | โค้ดที่ 0.1 (`code:gravity-moon`), 0.2 (`code:float-precision`), 0.3 (`code:ev-joule`), E0.1 | F = 1.981e+20 N, `0.1 + 0.2 == 0.3` เป็น False, 13.6 eV = 2.1790e-18 J |
 | `03_collections.py` | โค้ดที่ 0.4 (`code:pendulum-list`), 0.5 (`code:particles-dict`) | ดัชนี การตัดช่วง `[17.76, 17.93, 17.93]`, มวลมิวออนต่ออิเล็กตรอน 206.77 |
 | `04_control_flow.py` | โค้ดที่ 0.6 (`code:spring-regime`), 0.7 (`code:mean-loop`), 0.8 (`code:euler-fall`), E0.5 | คาบเฉลี่ย 1.7971 s, เวลาตกออยเลอร์ 2.030 s เทียบกับ 2.022 s |
 | `05_functions.py` | โค้ดที่ 0.9 (`code:g-function`), 0.10 (`code:projectile-range`), E0.6 | g = 9.779 m/s², R(45°) = 40.90 m, ลืมแปลงเรเดียนได้ 36.56 m |

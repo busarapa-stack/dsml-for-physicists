@@ -7,7 +7,7 @@ import math
 # --- code:gravity-moon -------------------------------------------------------
 G = 6.674e-11          # gravitational constant [N m^2 / kg^2]
 M_earth = 5.972e24     # mass of the Earth [kg]
-M_moon = 7.342e22      # mass of the Moon [kg]
+M_moon = 7.346e22      # mass of the Moon [kg]
 r_m = 3.844e8          # mean Earth-Moon distance [m]
 
 F_N = G * M_earth * M_moon / r_m**2
