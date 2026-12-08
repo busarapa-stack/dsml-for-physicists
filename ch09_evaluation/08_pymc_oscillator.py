@@ -34,13 +34,19 @@ with pm.Model() as model:
                       idata_kwargs={'log_likelihood': True})
     pm.sample_posterior_predictive(idata, extend_inferencedata=True,
                                    random_seed=2026)
-print(az.summary(idata, var_names=['A', 'gamma', 'omega', 'phi', 'sigma'],
-                 hdi_prob=0.95))
+if az.__version__.startswith('0.'):          # ArviZ 0.x
+    ci = {'hdi_prob': 0.95}
+else:                                        # ArviZ 1.x
+    ci = {'ci_prob': 0.95, 'ci_kind': 'hdi', 'round_to': 3}
+print(az.summary(idata, **ci,
+                 var_names=['A', 'gamma', 'omega', 'phi', 'sigma']))
 # --- end of listings ---------------------------------------------------------
 
 if __name__ == '__main__':
     logging.getLogger('pymc').setLevel(logging.ERROR)
-    post = idata.posterior.stack(s=('chain', 'draw'))
+    post = idata.posterior
+    post = post.to_dataset() if hasattr(post, 'to_dataset') else post   # PyMC 6 returns a DataTree
+    post = post.stack(s=('chain', 'draw'))
     A_, g_, w_, p_, s_ = (post[v].values for v in ('A', 'gamma', 'omega', 'phi', 'sigma'))
     print(f"\ngamma posterior sd {g_.std():.4f}; ess_bulk "
           f"{az.summary(idata, var_names=['A', 'gamma', 'omega', 'phi', 'sigma'])['ess_bulk'].agg(['min', 'max']).tolist()}")
@@ -73,7 +79,12 @@ if __name__ == '__main__':
                              idata_kwargs={'log_likelihood': True})
 
     ids = {'M1': fit_model('M1'), 'M2': idata, 'M3': fit_model('M3')}
-    for ic in ('loo', 'waic'):
-        print(f"\naz.compare, {ic}:")
-        print(az.compare(ids, ic=ic).iloc[:, :7].round(2).to_string())
+    if az.__version__.startswith('0.'):
+        for ic in ('loo', 'waic'):
+            print(f"\naz.compare, {ic}:")
+            print(az.compare(ids, ic=ic).iloc[:, :7].round(2).to_string())
+    else:   # ArviZ 1.x compares by PSIS-LOO only and has no WAIC
+        print("\naz.compare, loo:")
+        print(az.compare(ids).iloc[:, :7].round(2).to_string())
+        print("(ArviZ 1.x has no WAIC; the WAIC table in the book comes from ArviZ 0.23)")
     print("max Pareto k:", {k: round(float(az.loo(v, pointwise=True).pareto_k.max()), 2) for k, v in ids.items()})

@@ -17,7 +17,6 @@ _s = (HERE / '05_mc_tau.py').read_text()
 exec(_s[_s.index('def tau_int'):_s.index('def block_bootstrap')])                     # tau_int only
 
 # --- code:bayes-cov ----------------------------------------------------------
-from scipy.stats import invwishart
 from sklearn.decomposition import PCA
 
 X = polymer_trajectory - polymer_trajectory.mean(axis=0)   # Chapter 8 data
@@ -27,15 +26,22 @@ pc1 = PCA(n_components=1).fit_transform(X)[:, 0]
 tau_f, _ = tau_int(pc1)                           # in frames
 n_eff = n / (2 * tau_f)                           # effectively independent frames
 nu0, Psi0 = D + 2, 1e-3 * np.eye(D)               # weak, proper prior
-post = invwishart(df=nu0 + n_eff, scale=Psi0 + n_eff * S)
+nu, Psi = nu0 + n_eff, Psi0 + n_eff * S           # posterior parameters
+L = np.linalg.cholesky(np.linalg.inv(Psi))
+
+def inv_wishart(rng):                             # Bartlett decomposition
+    A = np.tril(rng.standard_normal((D, D)), -1)
+    A[np.diag_indices(D)] = np.sqrt(rng.chisquare(nu - np.arange(D)))
+    LA = L @ A
+    return np.linalg.inv(LA @ LA.T)
 
 N = 50
 q1 = np.sqrt(2 / N) * np.cos(np.pi * (np.arange(N) + 0.5) / N)   # Rouse p = 1
 P1 = np.kron(q1[:, None], np.eye(3))              # x, y, z copies, shape (150, 3)
 rng = np.random.default_rng(seed=2026)
 lam1, overlap = [], []
-for Sig in post.rvs(size=1000, random_state=rng):
-    w, V = np.linalg.eigh(Sig)
+for _ in range(1000):
+    w, V = np.linalg.eigh(inv_wishart(rng))
     lam1.append(w[-3:].mean())                    # degenerate p = 1 triplet
     overlap.append(np.sum((P1.T @ V[:, -3:])**2) / 3)
 print("n_eff =", round(n_eff))

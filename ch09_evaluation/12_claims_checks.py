@@ -137,7 +137,9 @@ with pm.Model():
     pm.Normal('x', mu=A * pm.math.cos(omega * t + phi), sigma=sigma, observed=x_obs)
     id1 = pm.sample(1000, tune=1000, chains=4, random_seed=2026, progressbar=False)
     pm.sample_posterior_predictive(id1, extend_inferencedata=True, random_seed=2026, progressbar=False)
-po = id1.posterior.stack(s=('chain', 'draw'))
+po = id1.posterior
+po = po.to_dataset() if hasattr(po, 'to_dataset') else po   # PyMC 6 returns a DataTree
+po = po.stack(s=('chain', 'draw'))
 mu = po['A'].values[:, None] * np.cos(po['omega'].values[:, None] * t + po['phi'].values[:, None])
 sg = po['sigma'].values[:, None]
 yrep = id1.posterior_predictive['x'].stack(s=('chain', 'draw')).values.T

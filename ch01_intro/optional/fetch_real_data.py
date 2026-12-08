@@ -47,6 +47,28 @@ def _duration(url):
     return int(m.group(1)) if m else 10**9
 
 
+def _hdf5_ok(path):
+    """A partly downloaded HDF5 file cannot be opened."""
+    import h5py
+    try:
+        with h5py.File(path, "r"):
+            return True
+    except OSError:
+        return False
+
+
+def _download(url, dest):
+    """Download to dest + '.part' and rename only when complete, so an
+    interrupted download never leaves a broken file under the final name."""
+    tmp = dest.with_name(dest.name + ".part")
+    try:
+        urllib.request.urlretrieve(url, tmp)   # raises ContentTooShortError if cut short
+        tmp.replace(dest)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
 def ligo():
     import h5py
     import numpy as np
@@ -63,9 +85,12 @@ def ligo():
         print("  ", u)
     url = min(urls, key=_duration)          # the shortest file (32 s) is enough
     dest = REAL / Path(url.split("?")[0]).name
+    if dest.exists() and not _hdf5_ok(dest):
+        print(f"{dest.name} is incomplete (interrupted download?); downloading again")
+        dest.unlink()
     if not dest.exists():
         print("downloading", url)
-        urllib.request.urlretrieve(url, dest)
+        _download(url, dest)
     with h5py.File(dest) as h:
         h.visit(print)
         fs = int(round(1 / h["strain/Strain"].attrs["Xspacing"]))   # not in meta/

@@ -89,9 +89,9 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-pinned.txt
 ```
 
-ไฟล์ `requirements-pinned.txt` ตรึงรุ่นของไลบรารีหลักไว้ตรงกับรุ่นที่ใช้สร้างตัวเลขในตำรา (NumPy 2.4, SciPy 1.17, scikit-learn 1.8, PyMC 5.28, ArviZ 0.23 และ PyTorch 2.14) จึงเป็นทางที่แนะนำ ส่วน `requirements.txt` ระบุเพียงรุ่นต่ำสุด ซึ่งจะติดตั้งรุ่นล่าสุดให้ เมื่อเดือนธันวาคม 2569 รุ่นล่าสุดมีความต่างที่ทำให้โค้ดของตำรารันไม่ได้หรือได้ผลผิด สองจุด
-- ArviZ 1.x ไม่รับอาร์กิวเมนต์ `hdi_prob` ของ `az.summary` โค้ด `code:pymc` ของบทที่ 9 จึงหยุดทำงาน
-- SciPy 1.18 สุ่มจากการแจกแจง inverse-Wishart ได้สเกลผิด ผลของ `code:bayes-cov` ในบทที่ 9 จึงไม่ตรงกับทฤษฎี
+ไฟล์ `requirements-pinned.txt` ตรึงรุ่นของไลบรารีหลักไว้ตรงกับรุ่นที่ใช้สร้างตัวเลขในตำรา (NumPy 2.4, SciPy 1.17, scikit-learn 1.8, PyMC 5.28, ArviZ 0.23 และ PyTorch 2.14) จึงเป็นทางที่แนะนำ ส่วน `requirements.txt` ระบุเพียงรุ่นต่ำสุด ซึ่งจะติดตั้งรุ่นล่าสุดให้ เมื่อเดือนธันวาคม 2569 รุ่นล่าสุดมีความต่างสองจุดที่กระทบบทที่ 9 ซึ่งแก้โค้ดให้รองรับแล้ว (8 ธ.ค. 2569)
+- ArviZ 1.x เปลี่ยนชื่ออาร์กิวเมนต์ `hdi_prob` ของ `az.summary` เป็น `ci_prob` และไม่มี WAIC แล้ว โค้ด `code:pymc` จึงเลือกอาร์กิวเมนต์ตามรุ่นของ ArviZ ส่วน `08_pymc_oscillator.py` พิมพ์เฉพาะตาราง LOO เมื่อใช้ ArviZ 1.x
+- บน macOS ที่ SciPy 1.18 เชื่อมกับไลบรารี Accelerate ของ Apple ฟังก์ชัน `scipy.linalg.cholesky(..., lower=True)` ให้ผลผิดเมื่อเมทริกซ์มีขนาดตั้งแต่ 33 × 33 ([SciPy issue #26388](https://github.com/scipy/scipy/issues/26388) ยังไม่ปิดเมื่อ 8 ธ.ค. 2569) ตัวสุ่ม `scipy.stats.invwishart` ซึ่งเรียกใช้ฟังก์ชันนี้จึงให้ผลผิดโดยไม่มีข้อความเตือน โค้ด `code:bayes-cov` จึงเปลี่ยนไปสุ่มด้วย NumPy (การแยกส่วนแบบบาร์ตเลตต์) ซึ่งให้ผลเดียวกันทั้งกับ SciPy 1.17 และ 1.18 ถ้าโค้ดของผู้อ่านเองใช้ `scipy.linalg.cholesky` บนเครื่องลักษณะนี้ ให้ใช้ `numpy.linalg.cholesky` แทนจนกว่าปัญหาจะได้รับการแก้
 
 รุ่นที่ตรึงไว้คือรุ่นที่ใช้บนเครื่องอ้างอิง (Python 3.11) และทดสอบซ้ำกับ Python 3.13 แล้ว (ธันวาคม 2569)
 
