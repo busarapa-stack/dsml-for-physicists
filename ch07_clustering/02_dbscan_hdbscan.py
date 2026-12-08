@@ -48,11 +48,11 @@ if __name__ == '__main__':
     print(f"HDBSCAN: {nh} clusters, {(labels_h == -1).sum()} noise points, "
           f"ARI = {adjusted_rand_score(y_moon, labels_h):.3f}, median membership strength {np.median(prob_h[labels_h >= 0]):.2f}")
 
-    fig, axes = plt.subplots(1, 4, figsize=(16, 3.8))
-    for ax, lab, title in zip(axes, [km2, labels, lab35, labels_h],
+    fig, axes = plt.subplots(2, 2, figsize=(6, 4.6))       # sized for the printed book
+    for ax, lab, title in zip(axes.ravel(), [km2, labels, lab35, labels_h],
                               ['K-Means K=2', 'DBSCAN eps=0.3', 'DBSCAN eps=0.35', 'HDBSCAN']):
         ax.scatter(X_moon[:, 0], X_moon[:, 1], c=lab, s=6, cmap='viridis')
         ax.scatter(*X_moon[lab == -1].T, c='red', marker='x', s=30)
-        ax.set_title(title)
+        ax.set_title(title, fontsize=10)
     fig.tight_layout(); fig.savefig('outputs/ch07_moons.png', dpi=100)
     print("saved outputs/ch07_moons.png")
